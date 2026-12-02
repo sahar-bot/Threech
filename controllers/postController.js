@@ -17,7 +17,12 @@ class PostController {
     async createPost(req, res) {
         try {
             const { title, content} = req.body;
-            const author = req.user.username;
+
+            // PASSPORT JS IS COMING
+            // const author = req.user.username;
+            const author = "anon";
+
+            
             const post = await Post.create({author, title, content});
             // res.status(200).json(post);
             res.redirect("/");
@@ -38,9 +43,11 @@ class PostController {
 
             const post = await Post.findById(id);
 
-            if (post.author !== author.username) {
-                return res.status(403).render("index", {posts, error: "Forbidden access."});
-            }
+
+            // PASSPORT JS IS COMING
+            // if (post.author !== author.username) {
+            //     return res.status(403).render("index", {posts, error: "Forbidden access."});
+            // }
             
             
             await Post.findByIdAndDelete(id);
