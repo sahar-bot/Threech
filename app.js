@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import pug from "pug";
 import path from "path";
 import postRouter from "./routers/postRouter.js";
+import postApiRouter from "./routers/api/postApiRouter.js";
 import authRouter from "./routers/authRouter.js";
 import cookieParser from "cookie-parser";
 import swaggerUi from 'swagger-ui-express';
@@ -27,6 +28,7 @@ app.use(cookieParser());
 
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 app.use("/auth", authRouter);
+app.use("/api", postApiRouter);
 app.use("/", postRouter);
 
 
