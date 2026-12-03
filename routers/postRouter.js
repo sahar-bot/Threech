@@ -11,7 +11,7 @@ const postRouter = express.Router();
 postRouter.get("/", PostController.getAll);
 postRouter.post("/", PostController.createPost);
 
-postRouter.post("/:id/delete", PostController.deletePost);
+// postRouter.post("/:id/delete", PostController.deletePost);
 
 
 export default postRouter;
