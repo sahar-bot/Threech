@@ -1,62 +1,37 @@
-import Post from "../models/Post.js"
+import axios from "axios";
+
+
+const apiOptions = {
+    server: "http://localhost:3000"
+};
+if (process.env.NODE_ENV === "production") {
+    apiOptions.server = "";
+}
+
+
+const _renderIndex = function(req, res, posts, error) {
+    res.render("index", {posts, error});
+};
 
 
 class PostController {
     async getAll(req, res) {
-        const posts = await Post.find();
+        const url = apiOptions.server + "/api/posts";
+        let posts = [];
+
         try {
-            
-            // res.json(posts);
+            const response = await axios.get(url);
 
-            res.render("index", {posts});
-        } catch(e) {
-            res.status(500).render("index", {posts, error: "Something went wrong."});
-        }
-    }
-
-    async createPost(req, res) {
-        try {
-            const { title, content} = req.body;
-
-            // PASSPORT JS IS COMING
-            // const author = req.user.username;
-            const author = "anon";
-
-            
-            const post = await Post.create({author, title, content});
-            // res.status(200).json(post);
-            res.redirect("/");
-        } catch(e) {
-            const posts = await Post.find();
-            res.status(500).render("index", {posts, error: "Something went wrong."});
-        }
-    }
-
-    async deletePost(req, res) {
-        try {
-            const posts = await Post.find();
-            const {id} = req.params;
-            const author = req.user;
-            if (!id) {
-                return res.status(400).render("index", {posts, error: "No id provided."});
+            if (response.status === 200 && Array.isArray(response.data)) {
+                posts = response.data;
+            } else {
+                console.log("API error or non-array body:", response.data);
             }
-
-            const post = await Post.findById(id);
-
-
-            // PASSPORT JS IS COMING
-            // if (post.author !== author.username) {
-            //     return res.status(403).render("index", {posts, error: "Forbidden access."});
-            // }
-            
-            
-            await Post.findByIdAndDelete(id);
-            
-            // res.render("index", {uptPosts});
-            res.redirect("/");
         } catch(e) {
-            res.status(500).render("index", {posts, error: "Something went wrong."});
+            console.log("Request failed:", e.message);
         }
+
+        _renderIndex(req, res, posts);
     }
 }
 
